@@ -789,8 +789,8 @@ const siteConfig = {
   },
   // FULL-SCREEN LAUNCH ANNOUNCEMENT AND COUNTDOWN
   launch: {
-    // Leave logo blank to use branding.logo, or set a separate image path here.
-    logo: "",
+    // Change this path to replace only the launch-screen logo. Leave blank to follow branding.logo.
+    logo: "assets/optimized/ja-nee-logo-2x.png",
     logoAlt: "",
     logoHeight: 72,
     logoMaxWidth: 280,
@@ -821,8 +821,9 @@ const siteConfig = {
       festive: {
         label: "Festive",
         frontSprite: festivePose('cross-arms', 0.6214),
-        walkingLeftSprite: festivePose('staff', 0.9169),
-        walkingRightSprite: festivePose('staff', 0.9169, { flipX: true }),
+        // Use a prop-free pose while moving; reserve the marshmallow stick for roasting.
+        walkingLeftSprite: festivePose('cross-arms', 0.6214),
+        walkingRightSprite: festivePose('cross-arms', 0.6214),
         actionSprites: {
           wave: festivePose('wave', 0.7554),
           roast: festivePose('staff', 0.9169, { targetPoint: { x: 0.92, y: 0.28 } }),

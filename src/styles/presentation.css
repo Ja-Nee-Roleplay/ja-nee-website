@@ -2165,46 +2165,42 @@ body {
   pointer-events: none;
 }
 
-.snowfall__layer {
+.snowfall__flake {
   position: absolute;
-  top: -100vh;
-  right: -8vw;
-  bottom: -100vh;
-  left: -8vw;
-  background-repeat: repeat;
-  will-change: transform;
-  animation: snowfall-drift var(--snowfall-duration, 18s) linear infinite;
+  top: -12vh;
+  left: var(--snowflake-left);
+  width: var(--snowflake-size);
+  aspect-ratio: 1;
+  background-image: var(--snowflake-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: var(--snowflake-opacity);
+  animation: snowfall-fall var(--snowflake-duration) linear var(--snowflake-delay) infinite;
 }
 
-.snowfall__layer--distant {
-  opacity: .32;
-  background-image:
-    radial-gradient(1px 1px at 21px 33px, rgba(255, 255, 255, .86) 98%, transparent),
-    radial-gradient(1.4px 1.4px at 119px 88px, rgba(219, 237, 230, .74) 98%, transparent),
-    radial-gradient(1px 1px at 62px 159px, rgba(255, 255, 255, .72) 98%, transparent);
-  background-size: 190px 210px, 255px 275px, 145px 175px;
-  --snowfall-duration: 27s;
+.snowfall__flake--distant {
+  filter: drop-shadow(0 0 3px rgba(221, 242, 255, .4));
 }
 
-.snowfall__layer--near {
-  opacity: .46;
-  background-image:
-    radial-gradient(1.8px 1.8px at 37px 57px, rgba(255, 255, 255, .92) 98%, transparent),
-    radial-gradient(1.3px 1.3px at 142px 126px, rgba(226, 241, 234, .84) 98%, transparent),
-    radial-gradient(2px 2px at 72px 188px, rgba(255, 255, 255, .78) 98%, transparent);
-  background-size: 230px 255px, 285px 310px, 175px 220px;
-  --snowfall-duration: 17s;
+.snowfall__flake--near {
+  filter:
+    drop-shadow(0 1px 3px rgba(8, 24, 29, .42))
+    drop-shadow(0 0 5px rgba(220, 243, 255, .46));
 }
 
-@keyframes snowfall-drift {
-  0% { transform: translate3d(-1vw, -20vh, 0); }
-  50% { transform: translate3d(1.5vw, 42vh, 0); }
-  100% { transform: translate3d(-.5vw, 100vh, 0); }
+@keyframes snowfall-fall {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(var(--snowflake-rotation));
+  }
+  to {
+    transform: translate3d(var(--snowflake-drift), 112vh, 0) rotate(calc(var(--snowflake-rotation) + 360deg));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowfall__layer {
-    animation-duration: var(--snowfall-duration, 18s) !important;
+  .snowfall__flake {
+    animation-duration: var(--snowflake-duration) !important;
     animation-iteration-count: infinite !important;
   }
 }

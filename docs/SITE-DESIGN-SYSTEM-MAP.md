@@ -11,7 +11,7 @@ This review was completed before implementation changes. It records the current 
 
 ## Launch screen and brand
 
-- `src/components/LaunchScreen.jsx` renders the announcement, optional countdown, candle, and configured links. The copy and launch timing come from `siteConfig.launch` and `siteConfig.copy.launch`.
+- `src/components/LaunchScreen.jsx` renders the announcement, optional countdown, candle, and configured links. The copy, launch timing, and independent launch logo path come from `siteConfig.launch` and `siteConfig.copy.launch`.
 - `src/components/Brand.jsx` already reads the logo path, alt text, size, and position from `siteConfig.branding`. The launch screen does not currently render a logo.
 - `src/styles/presentation.css` owns the launch screen layout, candle illustration, responsive card, and launch link styling. Its dark evergreen backdrop, warm gold highlights, and glass-like card match the site's editorial visual direction.
 
@@ -44,7 +44,7 @@ This review was completed before implementation changes. It records the current 
 ## Implemented configuration additions
 
 - The launch card now reads an optional `launch.logo` override and otherwise reuses `branding.logo`; its alternate text and display size are configurable in the same launch group.
-- `seasonal.snow.enabled` controls the decorative site-wide snow overlay. The overlay ignores pointer input and continues falling even for visitors who prefer reduced motion; the CSS restores its normal infinite drift in that case.
+- `seasonal.snow.enabled` controls the decorative site-wide snow overlay. It uses individually animated SVG snowflakes in two size/depth groups, ignores pointer input, and continues falling even for visitors who prefer reduced motion.
 - `mascot.appearance` selects `festive` or `original`. Appearance overrides are merged into the original sprite configuration, so the previous PNG set remains available and unconfigured poses keep a useful fallback.
 - The festive appearance maps each pose to an individual transparent image. Configured width ratios preserve the pose proportions, and image bounds no longer clip wider artwork while walking. Keep future seasonal pose files in their own `public/assets/mascot/themes/<theme>/poses/` folder and map them through `appearanceModes`; if a source sheet has overlapping artwork, extract each pose before adding it.
 - Cursor movement now samples coalesced raw pointer updates when the browser supports them, then applies only the latest position on the next display frame. Pointer coordinates and configured size remain in CSS pixels, which keeps device scaling correct.
