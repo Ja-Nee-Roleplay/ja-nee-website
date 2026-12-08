@@ -127,7 +127,7 @@ For example, set `enabled: true`, `mode: "both"`, and use a valid date such as `
 
 `launch.candleBurnMinutes` controls how many final minutes the candle takes to burn down. It stays full until that burn window, then shortens gradually with the countdown. The default is 15 minutes; set it to match the countdown window you want to preview or use for launch.
 
-The launch card has its own `launch.logo` path, currently set to `assets/optimized/ja-nee-logo-2x.png`. Change that value to replace only the launch-screen logo; `branding.logo` remains separate for the rest of the site. Both paths accept local assets under `src/assets/` or `public/assets/`, or a complete image URL. Clear `launch.logo` to follow `branding.logo`. Set `launch.logoAlt`, `launch.logoHeight`, and `launch.logoMaxWidth` to adjust its accessible label and presentation.
+The launch-screen logo has its own file at **public/assets/logos/launch-screen/launch-logo.png**. Replace that file to change the launch screen without changing the logo elsewhere. Its `launch.logo` setting in **src/config/siteConfig.js** points to `assets/logos/launch-screen/launch-logo.png`; change that path if you use another filename or format. Clear `launch.logo` to follow `branding.logo`. Set `launch.logoAlt`, `launch.logoHeight`, and `launch.logoMaxWidth` to adjust its accessible label and presentation.
 
 ## Configure the pixel mascot
 

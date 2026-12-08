@@ -43,7 +43,7 @@ This review was completed before implementation changes. It records the current 
 
 ## Implemented configuration additions
 
-- The launch card now reads an optional `launch.logo` override and otherwise reuses `branding.logo`; its alternate text and display size are configurable in the same launch group.
+- The launch card reads its own `public/assets/logos/launch-screen/launch-logo.png` file through `launch.logo`, so it can be replaced independently of `branding.logo`. Its alternate text and display size are configurable in the same launch group.
 - `seasonal.snow.enabled` controls the decorative site-wide snow overlay. It uses individually animated SVG snowflakes in two size/depth groups, ignores pointer input, and continues falling even for visitors who prefer reduced motion.
 - `mascot.appearance` selects `festive` or `original`. Appearance overrides are merged into the original sprite configuration, so the previous PNG set remains available and unconfigured poses keep a useful fallback.
 - The festive appearance maps each pose to an individual transparent image. Configured width ratios preserve the pose proportions, and image bounds no longer clip wider artwork while walking. Keep future seasonal pose files in their own `public/assets/mascot/themes/<theme>/poses/` folder and map them through `appearanceModes`; if a source sheet has overlapping artwork, extract each pose before adding it.

@@ -789,8 +789,8 @@ const siteConfig = {
   },
   // FULL-SCREEN LAUNCH ANNOUNCEMENT AND COUNTDOWN
   launch: {
-    // Change this path to replace only the launch-screen logo. Leave blank to follow branding.logo.
-    logo: "assets/optimized/ja-nee-logo-2x.png",
+    // Replace this file to change only the launch-screen logo. Leave blank to follow branding.logo.
+    logo: "src/assets/logos/Ja-Nee Festive Logo.png",
     logoAlt: "",
     logoHeight: 72,
     logoMaxWidth: 280,
