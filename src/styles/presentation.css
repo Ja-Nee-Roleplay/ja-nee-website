@@ -1548,6 +1548,15 @@ body {
   backdrop-filter: blur(var(--effect-glass-blur, 12px));
 }
 
+.launch-logo {
+  display: block;
+  width: auto;
+  max-height: 96px;
+  margin: 0 auto clamp(24px, 4vw, 36px);
+  object-fit: contain;
+  filter: drop-shadow(0 5px 18px rgba(0, 0, 0, .26));
+}
+
 .launch-candle {
   position: absolute;
   z-index: 2;
@@ -2147,6 +2156,58 @@ body {
   }
 }
 
+.snowfall {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
+.snowfall__layer {
+  position: absolute;
+  top: -100vh;
+  right: -8vw;
+  bottom: -100vh;
+  left: -8vw;
+  background-repeat: repeat;
+  will-change: transform;
+  animation: snowfall-drift var(--snowfall-duration, 18s) linear infinite;
+}
+
+.snowfall__layer--distant {
+  opacity: .32;
+  background-image:
+    radial-gradient(1px 1px at 21px 33px, rgba(255, 255, 255, .86) 98%, transparent),
+    radial-gradient(1.4px 1.4px at 119px 88px, rgba(219, 237, 230, .74) 98%, transparent),
+    radial-gradient(1px 1px at 62px 159px, rgba(255, 255, 255, .72) 98%, transparent);
+  background-size: 190px 210px, 255px 275px, 145px 175px;
+  --snowfall-duration: 27s;
+}
+
+.snowfall__layer--near {
+  opacity: .46;
+  background-image:
+    radial-gradient(1.8px 1.8px at 37px 57px, rgba(255, 255, 255, .92) 98%, transparent),
+    radial-gradient(1.3px 1.3px at 142px 126px, rgba(226, 241, 234, .84) 98%, transparent),
+    radial-gradient(2px 2px at 72px 188px, rgba(255, 255, 255, .78) 98%, transparent);
+  background-size: 230px 255px, 285px 310px, 175px 220px;
+  --snowfall-duration: 17s;
+}
+
+@keyframes snowfall-drift {
+  0% { transform: translate3d(-1vw, -20vh, 0); }
+  50% { transform: translate3d(1.5vw, 42vh, 0); }
+  100% { transform: translate3d(-.5vw, 100vh, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}
+
 /* The pixel mascot appears briefly, then wanders off so it never becomes page chrome. */
 .roaming-mascot {
   position: fixed;
@@ -2192,6 +2253,15 @@ body {
   filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .5));
   transform: translateX(-50%);
   transform-origin: center bottom;
+}
+
+.roaming-mascot__sprite--sheet {
+  width: 100%;
+  background-repeat: no-repeat;
+}
+
+.roaming-mascot__sprite--flipped {
+  scale: -1 1;
 }
 
 .roaming-mascot[data-phase="entering"] .roaming-mascot__sprite,

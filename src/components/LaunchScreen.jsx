@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import siteConfig from '../config/siteConfig.js'
 import themeStyle from '../config/siteTheme.js'
-import { isSafeExternalUrl } from '../utils/siteHelpers.js'
+import { assetUrl, isSafeExternalUrl } from '../utils/siteHelpers.js'
 import { playCountdownClick } from '../utils/audioFeedback.js'
 
 function pad(value) {
@@ -11,6 +11,8 @@ function pad(value) {
 export default function LaunchScreen({ onComplete }) {
   const launch = siteConfig.launch
   const copy = siteConfig.copy.launch
+  const logo = launch.logo || siteConfig.branding.logo
+  const logoAlt = launch.logoAlt || siteConfig.branding.logoAlt || siteConfig.general.name
   const launchAt = Date.parse(launch.launchAt)
   const hasValidDate = Boolean(launch.launchAt) && Number.isFinite(launchAt)
   const countdownEnabled = ['timer', 'both'].includes(launch.mode) && hasValidDate
@@ -117,6 +119,16 @@ export default function LaunchScreen({ onComplete }) {
           <span className="launch-candle-wax" />
         </div>
         <div className="launch-card">
+          {logo && (
+            <img
+              className="launch-logo"
+              src={assetUrl(logo)}
+              alt={logoAlt}
+              height={launch.logoHeight}
+              style={{ height: launch.logoHeight, maxWidth: launch.logoMaxWidth }}
+              decoding="async"
+            />
+          )}
           {showMessage && (
             <>
               <p className="launch-eyebrow">{copy.eyebrow}</p>

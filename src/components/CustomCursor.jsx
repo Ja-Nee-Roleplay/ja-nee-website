@@ -19,6 +19,7 @@ export default function CustomCursor() {
     let pointerX = 0
     let pointerY = 0
     let pointerInside = false
+    const movementEvent = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove'
     root.classList.add('cursor-active')
 
     const imageByType = {
@@ -39,10 +40,18 @@ export default function CustomCursor() {
       element.style.transform = 'translate3d(' + (x - activeHotspot.x) + 'px, ' + (y - activeHotspot.y) + 'px, 0)'
     }
 
+    function latestPointerEvent(event) {
+      if (event.type !== 'pointermove' && event.type !== 'pointerrawupdate') return event
+      const samples = event.getCoalescedEvents?.()
+      return samples?.length ? samples[samples.length - 1] : event
+    }
+
     function showCursor(event) {
-      if (event.pointerType === 'touch') return
-      pointerX = event.clientX
-      pointerY = event.clientY
+      const sample = latestPointerEvent(event)
+      if (sample.pointerType === 'touch') return
+      // clientX/clientY are CSS pixels; zoom and device scale are already reflected by the browser.
+      pointerX = sample.clientX
+      pointerY = sample.clientY
       pointerInside = true
       if (animationFrame) {
         window.cancelAnimationFrame(animationFrame)
@@ -53,14 +62,15 @@ export default function CustomCursor() {
     }
 
     function updatePosition(event) {
-      if (event.pointerType === 'touch') return
+      const sample = latestPointerEvent(event)
+      if (sample.pointerType === 'touch') return
       if (!pointerInside) {
-        showCursor(event)
+        showCursor(sample)
         return
       }
 
-      pointerX = event.clientX
-      pointerY = event.clientY
+      pointerX = sample.clientX
+      pointerY = sample.clientY
       if (animationFrame) return
 
       animationFrame = window.requestAnimationFrame(() => {
@@ -114,7 +124,7 @@ export default function CustomCursor() {
     const page = document.documentElement
     page.addEventListener('pointerenter', showCursor)
     page.addEventListener('pointerleave', hideCursor)
-    window.addEventListener('pointermove', updatePosition, { passive: true })
+    window.addEventListener(movementEvent, updatePosition, { passive: true })
     document.addEventListener('pointerover', updateCursorImage, { passive: true })
     window.addEventListener('blur', hideCursor)
     document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -123,7 +133,7 @@ export default function CustomCursor() {
       root.classList.remove('cursor-active')
       page.removeEventListener('pointerenter', showCursor)
       page.removeEventListener('pointerleave', hideCursor)
-      window.removeEventListener('pointermove', updatePosition)
+      window.removeEventListener(movementEvent, updatePosition)
       document.removeEventListener('pointerover', updateCursorImage)
       window.removeEventListener('blur', hideCursor)
       document.removeEventListener('visibilitychange', handleVisibilityChange)

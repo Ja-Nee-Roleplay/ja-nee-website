@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import siteConfig from './config/siteConfig.js'
 import themeStyle from './config/siteTheme.js'
 import CustomCursor from './components/CustomCursor.jsx'
+import Snowfall from './components/Snowfall.jsx'
 import SiteNav from './components/SiteNav.jsx'
 import Hero from './sections/Hero.jsx'
 import ServerStatusSection from './sections/ServerStatus.jsx'
@@ -227,6 +228,7 @@ export default function App() {
     <>
       <InteractionSounds />
       <CustomCursor />
+      <Snowfall />
       {launchActive
         ? <>
           {/* The mascot belongs to both launch modes, never the normal website. */}

@@ -3,6 +3,17 @@
  * Each heading below names the part of the website it controls.
  * Assets in src/assets are found recursively, including nested folders.
  */
+const FESTIVE_SPRITE_SHEET = 'assets/mascot/themes/festive/sprite-sheet.webp'
+
+function spriteSheetPose(column, row, { flipX = false } = {}) {
+  return {
+    src: FESTIVE_SPRITE_SHEET,
+    widthRatio: 0.75,
+    flipX,
+    frame: { column, row, columns: 6, rows: 3 },
+  }
+}
+
 const siteConfig = {
   // PAGE TITLE, DESCRIPTION, FAVICON, AND SOCIAL PREVIEW
   general: {
@@ -778,6 +789,11 @@ const siteConfig = {
   },
   // FULL-SCREEN LAUNCH ANNOUNCEMENT AND COUNTDOWN
   launch: {
+    // Leave logo blank to use branding.logo, or set a separate image path here.
+    logo: "",
+    logoAlt: "",
+    logoHeight: 72,
+    logoMaxWidth: 280,
     // Leave false while editing. Set true when the launch screen is ready to publish.
     enabled: true,
     // Choose "timer" (timer only), "message" (message only), or "both" (message + timer).
@@ -799,6 +815,41 @@ const siteConfig = {
   // PIXEL MASCOT: OCCASIONAL SITE VISITS AND SMALL INTERACTIONS
   mascot: {
     enabled: true,
+    // "original" uses the image set below. Add seasonal keys to appearanceModes and select one here.
+    appearance: "festive",
+    appearanceModes: {
+      festive: {
+        label: "Festive",
+        frontSprite: spriteSheetPose(2, 1),
+        walkingLeftSprite: spriteSheetPose(1, 0),
+        walkingRightSprite: spriteSheetPose(1, 0, { flipX: true }),
+        actionSprites: {
+          wave: spriteSheetPose(0, 0),
+          roast: spriteSheetPose(5, 2),
+          pointLeft: spriteSheetPose(2, 0),
+          pointRight: spriteSheetPose(3, 0),
+          thumbsUp: spriteSheetPose(4, 0),
+          thumbsDown: spriteSheetPose(5, 1),
+          sit: spriteSheetPose(0, 1),
+          lean: spriteSheetPose(1, 1),
+          crossArms: spriteSheetPose(2, 1),
+          dance: spriteSheetPose(3, 1),
+          cheer: spriteSheetPose(4, 1),
+          shrug: spriteSheetPose(5, 1),
+          laugh: spriteSheetPose(0, 2),
+          flex: spriteSheetPose(1, 2),
+          talk: spriteSheetPose(2, 2),
+          facepalm: spriteSheetPose(3, 2),
+          sleep: spriteSheetPose(4, 2),
+          sitByFire: spriteSheetPose(5, 2),
+          inspect: spriteSheetPose(5, 0),
+          salute: spriteSheetPose(0, 0),
+          stretch: spriteSheetPose(4, 1),
+          nap: spriteSheetPose(4, 2),
+        },
+      },
+      // Example: add halloween or easter here with frontSprite, walking images, and actionSprites.
+    },
     // These images were cut from the supplied mascot sheet; paths are relative to public/.
     frontSprite: "assets/mascot/ja-nee-front.png",
     walkingLeftSprite: "assets/mascot/ja-nee-left.png",
@@ -880,6 +931,12 @@ const siteConfig = {
     sitByFireEnabled: true,
     sitByFireWeight: 6,
     respectReducedMotion: false
+  },
+  // SITE-WIDE SEASONAL EFFECTS
+  seasonal: {
+    snow: {
+      enabled: true
+    }
   },
   // LIVE UPDATE CHECKS (cPanel still needs a successful GitHub deploy first)
   updates: {
@@ -994,6 +1051,7 @@ const siteConfig = {
     pointerImage: "assets/cursors/ja-nee-hover.png",
     textImage: "assets/cursors/ja-nee-text.png",
     interactionImage: "assets/cursors/ja-nee-link.png",
+    // Size is in CSS pixels. The 160×160 cursor artwork supplies 4× source detail at this size.
     width: 40,
     height: 40,
     hotspotX: 6,

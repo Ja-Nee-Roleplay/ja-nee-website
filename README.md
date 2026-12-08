@@ -127,9 +127,15 @@ For example, set `enabled: true`, `mode: "both"`, and use a valid date such as `
 
 `launch.candleBurnMinutes` controls how many final minutes the candle takes to burn down. It stays full until that burn window, then shortens gradually with the countdown. The default is 15 minutes; set it to match the countdown window you want to preview or use for launch.
 
+The launch card uses `launch.logo` when it is set; otherwise it uses the shared `branding.logo`. Both paths accept local assets such as `assets/optimized/ja-nee-logo-2x.png` or a complete image URL. Set `launch.logoAlt`, `launch.logoHeight`, and `launch.logoMaxWidth` to adjust its accessible label and presentation.
+
 ## Configure the pixel mascot
 
 The supplied mascot sheets are included as transparent local images in **public/assets/mascot/**, with the emote poses in **public/assets/mascot/emotes/**. The `mascot` group in **src/config/siteConfig.js** controls whether he appears, his walking images, desktop and mobile size, visit timing, and the weight of every action. Its `actionSprites` map lets you replace each pose image and tune its width ratio. The default first appearance is after 3.5–7 seconds; later visits are spaced 38–72 seconds apart. Each visit lasts roughly 10–13 seconds including his walk in and walk away. Set `respectReducedMotion` to `true` if you want him hidden for visitors whose device requests reduced motion.
+
+Set `mascot.appearance` to `"festive"` to use the attached 18-pose sheet, or `"original"` to restore the original transparent PNG set. Keep the original `frontSprite`, walking images, and `actionSprites` in place; each entry under `appearanceModes` overrides them for that theme. Add another key such as `halloween` or `easter`, point its sprites into **public/assets/mascot/**, then set `mascot.appearance` to that key. A sheet pose uses `{ src, widthRatio, frame: { column, row, columns, rows } }`; a single image can use `{ src, widthRatio }`. Unmapped actions use their original pose when one exists, otherwise they use the selected theme's front pose with the current CSS gesture. The attached sheet contains still poses rather than walking frames, so the character keeps the current CSS walking motion.
+
+Turn `seasonal.snow.enabled` on or off in **src/config/siteConfig.js** to control the site-wide falling snow. Snow is decorative and does not block links or controls; it is hidden when the visitor requests reduced motion.
 
 His pose set now includes waving, roasting a marshmallow, pointing left or right, thumbs up or down, sitting, leaning, crossing his arms, dancing, cheering, shrugging, laughing, flexing, talking, facepalming, sleeping, and sitting by the fire. CSS gestures add saluting, stretching, thinking, and reading. Each action has several randomized lines in `copy.mascot`; the pixel speech bubbles use a local 5×7 bitmap font with letters, numbers, and common punctuation. He never clicks links or blocks the visitor’s pointer. Turn an action’s `...Enabled` option off to remove it; adjust its matching `...Weight` value to change its chance of appearing. Set `mascot.enabled` to false to hide him completely. Replace any action sprite in `mascot.actionSprites` with another file under **public/** (use a path beginning with `assets/`) and adjust `widthRatio` if its shape differs. The helper resolves these assets for a root domain or a cPanel subfolder.
 
@@ -160,6 +166,8 @@ The status card is in the dedicated Server Status section immediately after the 
 ## Configure the custom cursor
 
 The Ja-Nee cursor pack is split into transparent default, hover, link-hand, and text caret images in **public/assets/cursors/**. It is enabled in the cursor group of **src/config/siteConfig.js**. Edit defaultImage, pointerImage, textImage, and interactionImage there to replace a state. The `hotspots` object aligns the arrow tip, link fingertip, and text caret with the actual pointer location; adjust each state’s x/y values if you replace the sprite artwork. Change width and height to resize all cursor states, or set enabled to false to restore the browser cursor.
+
+Cursor width and height are CSS pixels. The supplied 160×160 images render at 40×40 CSS pixels by default, giving them high-resolution detail on dense displays. The tracker uses the browser’s CSS-pixel pointer coordinates and uses raw/coalesced pointer updates where supported, without multiplying positions by device pixel ratio.
 
 The custom cursor is used only with a fine mouse pointer. It is hidden on touchscreen devices, does not intercept pointer events, and falls back to the default sprite if a state-specific image is not set. Text fields and selectable text use the text caret image; links use the link hand, and buttons use the green hover arrow.
 

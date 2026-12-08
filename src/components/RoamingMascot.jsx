@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import siteConfig from '../config/siteConfig.js'
 import { assetUrl } from '../utils/siteHelpers.js'
 import { playMascotCue as playMascotSoundCue } from '../utils/audioFeedback.js'
@@ -23,6 +23,26 @@ function getActionSpriteKey(action, direction = 'right') {
   if (action === 'point') return direction === 'left' ? 'pointLeft' : 'pointRight'
   if (action === 'nap') return 'sleep'
   return action
+}
+
+function spriteSource(sprite) {
+  return typeof sprite === 'string' ? sprite : sprite?.src || ''
+}
+
+function spriteSheetStyle(sprite) {
+  if (typeof sprite !== 'object' || !sprite?.frame || !sprite.src) return null
+
+  const { column = 0, row = 0 } = sprite.frame
+  const columns = Math.max(1, Number(sprite.frame.columns) || 1)
+  const rows = Math.max(1, Number(sprite.frame.rows) || 1)
+  const x = columns > 1 ? clamp(Number(column) || 0, 0, columns - 1) / (columns - 1) * 100 : 0
+  const y = rows > 1 ? clamp(Number(row) || 0, 0, rows - 1) / (rows - 1) * 100 : 0
+
+  return {
+    backgroundImage: `url("${assetUrl(sprite.src)}")`,
+    backgroundSize: `${columns * 100}% ${rows * 100}%`,
+    backgroundPosition: `${x}% ${y}%`,
+  }
 }
 
 const pixelGlyphs = {
@@ -138,7 +158,18 @@ function visibleInViewport(element) {
 }
 
 export default function RoamingMascot() {
-  const config = siteConfig.mascot
+  const config = useMemo(() => {
+    const baseMascotConfig = siteConfig.mascot
+    const selectedAppearance = baseMascotConfig.appearanceModes?.[baseMascotConfig.appearance] || {}
+    return {
+      ...baseMascotConfig,
+      ...selectedAppearance,
+      actionSprites: {
+        ...baseMascotConfig.actionSprites,
+        ...selectedAppearance.actionSprites,
+      },
+    }
+  }, [])
   const messages = siteConfig.copy.mascot
   const [scene, setScene] = useState(null)
 
@@ -264,7 +295,7 @@ export default function RoamingMascot() {
       const width = window.innerWidth
       const height = window.innerHeight
       const mascotHeight = width <= 620 ? config.mobileHeight : config.desktopHeight
-      const defaultSprite = config.actionSprites?.[getActionSpriteKey(action)]
+      const defaultSprite = config.actionSprites?.[getActionSpriteKey(action)] || config.frontSprite
       const configuredWidthRatio = Number(defaultSprite?.widthRatio)
       const widthRatio = Number.isFinite(configuredWidthRatio) && configuredWidthRatio > 0
         ? configuredWidthRatio
@@ -388,13 +419,16 @@ export default function RoamingMascot() {
   if (!config.enabled || !scene) return null
 
   const actionSpriteKey = getActionSpriteKey(scene.action, scene.targetDirection)
-  const actionSprite = siteConfig.mascot.actionSprites?.[actionSpriteKey]
-  const hasActionSprite = scene.phase === 'acting' && Boolean(actionSprite?.src)
+  const actionSprite = config.actionSprites?.[actionSpriteKey]
+  const hasActionSprite = scene.phase === 'acting' && Boolean(spriteSource(actionSprite))
   const sprite = hasActionSprite
-    ? actionSprite.src
+    ? actionSprite
     : scene.phase === 'acting'
-      ? siteConfig.mascot.frontSprite
-    : scene.walkDirection === 'left' ? siteConfig.mascot.walkingLeftSprite : siteConfig.mascot.walkingRightSprite
+      ? config.frontSprite
+    : scene.walkDirection === 'left' ? config.walkingLeftSprite : config.walkingRightSprite
+  const spriteUrl = spriteSource(sprite)
+  const spriteStyle = spriteSheetStyle(sprite)
+  const spriteClassName = `roaming-mascot__sprite${spriteStyle ? ' roaming-mascot__sprite--sheet' : ''}${sprite?.flipX ? ' roaming-mascot__sprite--flipped' : ''}`
   const emotes = {
     roast: '*', point: scene.targetDirection === 'left' ? '<' : '>', wave: '*', inspect: '?',
     dance: '♪', salute: '!', stretch: '+', nap: 'Zz', think: '?', cheer: '!', read: '...',
@@ -422,12 +456,16 @@ export default function RoamingMascot() {
           <PixelText value={scene.speech} />
         </span>
       )}
-      <img
-        className="roaming-mascot__sprite"
-        src={assetUrl(sprite)}
-        alt=""
-        draggable="false"
-      />
+      {spriteStyle ? (
+        <span className={spriteClassName} style={spriteStyle} />
+      ) : (
+        <img
+          className={spriteClassName}
+          src={assetUrl(spriteUrl)}
+          alt=""
+          draggable="false"
+        />
+      )}
       {scene.phase === 'acting' && !hasActionSprite && scene.action === 'point' && (
         <span className="roaming-mascot__point-arm" />
       )}
