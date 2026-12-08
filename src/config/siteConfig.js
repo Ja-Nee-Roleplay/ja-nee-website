@@ -3,14 +3,14 @@
  * Each heading below names the part of the website it controls.
  * Assets in src/assets are found recursively, including nested folders.
  */
-const FESTIVE_SPRITE_SHEET = 'assets/mascot/themes/festive/sprite-sheet.webp'
+const FESTIVE_POSES = 'assets/mascot/themes/festive/poses'
 
-function spriteSheetPose(column, row, { flipX = false } = {}) {
+function festivePose(name, widthRatio, { flipX = false, targetPoint } = {}) {
   return {
-    src: FESTIVE_SPRITE_SHEET,
-    widthRatio: 0.75,
+    src: `${FESTIVE_POSES}/${name}.png`,
+    widthRatio,
     flipX,
-    frame: { column, row, columns: 6, rows: 3 },
+    ...(targetPoint ? { targetPoint } : {}),
   }
 }
 
@@ -820,46 +820,46 @@ const siteConfig = {
     appearanceModes: {
       festive: {
         label: "Festive",
-        frontSprite: spriteSheetPose(2, 1),
-        walkingLeftSprite: spriteSheetPose(1, 0),
-        walkingRightSprite: spriteSheetPose(1, 0, { flipX: true }),
+        frontSprite: festivePose('cross-arms', 0.6214),
+        walkingLeftSprite: festivePose('staff', 0.9169),
+        walkingRightSprite: festivePose('staff', 0.9169, { flipX: true }),
         actionSprites: {
-          wave: spriteSheetPose(0, 0),
-          roast: spriteSheetPose(5, 2),
-          pointLeft: spriteSheetPose(2, 0),
-          pointRight: spriteSheetPose(3, 0),
-          thumbsUp: spriteSheetPose(4, 0),
-          thumbsDown: spriteSheetPose(5, 1),
-          sit: spriteSheetPose(0, 1),
-          lean: spriteSheetPose(1, 1),
-          crossArms: spriteSheetPose(2, 1),
-          dance: spriteSheetPose(3, 1),
-          cheer: spriteSheetPose(4, 1),
-          shrug: spriteSheetPose(5, 1),
-          laugh: spriteSheetPose(0, 2),
-          flex: spriteSheetPose(1, 2),
-          talk: spriteSheetPose(2, 2),
-          facepalm: spriteSheetPose(3, 2),
-          sleep: spriteSheetPose(4, 2),
-          sitByFire: spriteSheetPose(5, 2),
-          inspect: spriteSheetPose(5, 0),
-          salute: spriteSheetPose(0, 0),
-          stretch: spriteSheetPose(4, 1),
-          nap: spriteSheetPose(4, 2),
+          wave: festivePose('wave', 0.7554),
+          roast: festivePose('staff', 0.9169, { targetPoint: { x: 0.92, y: 0.28 } }),
+          pointLeft: festivePose('point-left', 0.7835, { targetPoint: { x: 0.025, y: 0.45 } }),
+          pointRight: festivePose('point-right', 0.7287, { targetPoint: { x: 0.98, y: 0.43 } }),
+          thumbsUp: festivePose('thumbs-up', 0.6453),
+          thumbsDown: festivePose('shrug', 0.7303),
+          sit: festivePose('sit', 0.6484),
+          lean: festivePose('lean', 0.7129),
+          crossArms: festivePose('cross-arms', 0.6214),
+          dance: festivePose('dance', 0.7353),
+          cheer: festivePose('cheer', 0.7282),
+          shrug: festivePose('shrug', 0.7303),
+          laugh: festivePose('laugh', 0.7702),
+          flex: festivePose('flex', 0.6981),
+          talk: festivePose('talk', 0.7233),
+          facepalm: festivePose('facepalm', 0.6483),
+          sleep: festivePose('sleep', 0.7815),
+          sitByFire: festivePose('sit-by-fire', 0.9014),
+          inspect: festivePose('inspect', 0.7170),
+          salute: festivePose('wave', 0.7554),
+          stretch: festivePose('cheer', 0.7282),
+          nap: festivePose('sleep', 0.7815),
         },
       },
       // Example: add halloween or easter here with frontSprite, walking images, and actionSprites.
     },
-    // These images were cut from the supplied mascot sheet; paths are relative to public/.
+    // Original images remain the fallback when an appearance does not define a pose.
     frontSprite: "assets/mascot/ja-nee-front.png",
     walkingLeftSprite: "assets/mascot/ja-nee-left.png",
     walkingRightSprite: "assets/mascot/ja-nee-right.png",
     // Transparent pose cutouts from the supplied emote sheet. Width ratios preserve each pose.
     actionSprites: {
       wave: { src: "assets/mascot/emotes/wave.png", widthRatio: 0.776 },
-      roast: { src: "assets/mascot/emotes/marshmallow.png", widthRatio: 0.911 },
-      pointLeft: { src: "assets/mascot/emotes/point-left.png", widthRatio: 0.776 },
-      pointRight: { src: "assets/mascot/emotes/point-right.png", widthRatio: 0.769 },
+      roast: { src: "assets/mascot/emotes/marshmallow.png", widthRatio: 0.911, targetPoint: { x: 0.14, y: 0.30 } },
+      pointLeft: { src: "assets/mascot/emotes/point-left.png", widthRatio: 0.776, targetPoint: { x: 0.025, y: 0.45 } },
+      pointRight: { src: "assets/mascot/emotes/point-right.png", widthRatio: 0.769, targetPoint: { x: 0.98, y: 0.43 } },
       thumbsUp: { src: "assets/mascot/emotes/thumbs-up.png", widthRatio: 0.588 },
       thumbsDown: { src: "assets/mascot/emotes/thumbs-down.png", widthRatio: 0.668 },
       sit: { src: "assets/mascot/emotes/sit.png", widthRatio: 0.622 },
@@ -877,10 +877,10 @@ const siteConfig = {
     },
     desktopHeight: 142,
     mobileHeight: 106,
-    firstVisitDelayMinMs: 3500,
-    firstVisitDelayMaxMs: 7000,
-    returnDelayMinMs: 38000,
-    returnDelayMaxMs: 72000,
+    firstVisitDelayMinMs: 12000,
+    firstVisitDelayMaxMs: 20000,
+    returnDelayMinMs: 70000,
+    returnDelayMaxMs: 110000,
     walkDurationMs: 2700,
     stayDurationMinMs: 4200,
     stayDurationMaxMs: 6800,
@@ -935,6 +935,7 @@ const siteConfig = {
   // SITE-WIDE SEASONAL EFFECTS
   seasonal: {
     snow: {
+      // Snow remains visible and falling regardless of the visitor's reduced-motion preference.
       enabled: true
     }
   },

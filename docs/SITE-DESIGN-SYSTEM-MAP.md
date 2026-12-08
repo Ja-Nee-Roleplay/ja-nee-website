@@ -19,7 +19,8 @@ This review was completed before implementation changes. It records the current 
 
 - `src/components/RoamingMascot.jsx` schedules occasional mascot visits, chooses actions by their configured weights, picks speech, and moves the character in and out of view. It selects an action pose from `siteConfig.mascot.actionSprites` and uses the configured front and left/right walking images for other phases.
 - The current action set is made of individual transparent PNG poses in `public/assets/mascot/`. The walking-in-place effect, idle bob, speech bubble, and optional gesture overlays are CSS in `src/styles/presentation.css`; the current images are not a frame-by-frame animation sheet.
-- The supplied festive WebP is a 6-column by 3-row sheet of 18 distinct poses. It can be selected as an appearance theme and mapped to actions while the existing PNGs remain the original theme. The sheet does not include a walk cycle, so the existing CSS walking motion remains the walking behavior.
+- The supplied festive WebP is kept as the source sheet, with each pose extracted to its own transparent image under `public/assets/mascot/themes/festive/poses/`. The poses cross the assumed grid boundaries, so the browser must display the isolated files instead of slicing the sheet into equal cells. The sheet does not include a walk cycle, so the existing CSS walking motion remains the walking behavior.
+- Roast and point pose objects can define a normalized `targetPoint` on the image. `RoamingMascot` aligns that point to the live candle-flame or link bounds and chooses a facing direction that fits the viewport.
 
 ## Custom cursor
 
@@ -43,7 +44,7 @@ This review was completed before implementation changes. It records the current 
 ## Implemented configuration additions
 
 - The launch card now reads an optional `launch.logo` override and otherwise reuses `branding.logo`; its alternate text and display size are configurable in the same launch group.
-- `seasonal.snow.enabled` controls the decorative site-wide snow overlay. The overlay ignores pointer input and is hidden for reduced-motion preferences.
+- `seasonal.snow.enabled` controls the decorative site-wide snow overlay. The overlay ignores pointer input and continues falling even for visitors who prefer reduced motion; the CSS restores its normal infinite drift in that case.
 - `mascot.appearance` selects `festive` or `original`. Appearance overrides are merged into the original sprite configuration, so the previous PNG set remains available and unconfigured poses keep a useful fallback.
-- The festive appearance uses a single public WebP sprite sheet with CSS background cropping for its 18 pose cells. The existing CSS still provides the walking motion because the supplied sheet contains poses, not walk frames.
+- The festive appearance maps each pose to an individual transparent image. Configured width ratios preserve the pose proportions, and image bounds no longer clip wider artwork while walking. Keep future seasonal pose files in their own `public/assets/mascot/themes/<theme>/poses/` folder and map them through `appearanceModes`; if a source sheet has overlapping artwork, extract each pose before adding it.
 - Cursor movement now samples coalesced raw pointer updates when the browser supports them, then applies only the latest position on the next display frame. Pointer coordinates and configured size remain in CSS pixels, which keeps device scaling correct.

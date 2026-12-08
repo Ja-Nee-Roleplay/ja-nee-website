@@ -25,24 +25,52 @@ function getActionSpriteKey(action, direction = 'right') {
   return action
 }
 
-function spriteSource(sprite) {
-  return typeof sprite === 'string' ? sprite : sprite?.src || ''
+function spriteWidthRatio(sprite, fallback = 0.54) {
+  const widthRatio = Number(sprite?.widthRatio)
+  return Number.isFinite(widthRatio) && widthRatio > 0 ? widthRatio : fallback
 }
 
-function spriteSheetStyle(sprite) {
-  if (typeof sprite !== 'object' || !sprite?.frame || !sprite.src) return null
+function spriteTargetPoint(sprite, fallbackPoint = { x: 0.5, y: 0.5 }) {
+  const x = Number(sprite?.targetPoint?.x)
+  const y = Number(sprite?.targetPoint?.y)
+  return {
+    x: clamp(Number.isFinite(x) ? x : fallbackPoint.x, 0, 1),
+    y: clamp(Number.isFinite(y) ? y : fallbackPoint.y, 0, 1),
+  }
+}
 
-  const { column = 0, row = 0 } = sprite.frame
-  const columns = Math.max(1, Number(sprite.frame.columns) || 1)
-  const rows = Math.max(1, Number(sprite.frame.rows) || 1)
-  const x = columns > 1 ? clamp(Number(column) || 0, 0, columns - 1) / (columns - 1) * 100 : 0
-  const y = rows > 1 ? clamp(Number(row) || 0, 0, rows - 1) / (rows - 1) * 100 : 0
+function targetPlacement(targetRect, direction, sprite, mascotHeight, { faceTarget = false, fallbackPoint } = {}) {
+  const point = spriteTargetPoint(sprite, fallbackPoint)
+  const widthRatio = spriteWidthRatio(sprite)
+  const spriteWidth = mascotHeight * widthRatio
+  const artworkFacesRight = point.x >= 0.5
+  const flipX = faceTarget && artworkFacesRight !== (direction === 'right')
+  const renderedPointX = flipX ? 1 - point.x : point.x
+  const targetCenterX = targetRect.left + targetRect.width / 2
+  const targetCenterY = targetRect.top + targetRect.height / 2
 
   return {
-    backgroundImage: `url("${assetUrl(sprite.src)}")`,
-    backgroundSize: `${columns * 100}% ${rows * 100}%`,
-    backgroundPosition: `${x}% ${y}%`,
+    direction,
+    x: targetCenterX - (renderedPointX - 0.5) * spriteWidth,
+    y: targetCenterY - point.y * mascotHeight,
+    widthRatio,
+    spriteWidth,
+    flipX,
   }
+}
+
+function targetPlacementFitsViewport(placement, viewportWidth) {
+  const inset = placement.spriteWidth / 2 + 8
+  return placement.x >= inset && placement.x <= viewportWidth - inset
+}
+
+function targetPlacementOverflow(placement, viewportWidth) {
+  const inset = placement.spriteWidth / 2 + 8
+  return Math.abs(placement.x - clamp(placement.x, inset, viewportWidth - inset))
+}
+
+function spriteSource(sprite) {
+  return typeof sprite === 'string' ? sprite : sprite?.src || ''
 }
 
 const pixelGlyphs = {
@@ -218,9 +246,9 @@ export default function RoamingMascot() {
     }
 
     function findCandle() {
-      const candle = document.querySelector('.launch-candle')
-      if (!candle || !visibleInViewport(candle)) return null
-      return { rect: candle.getBoundingClientRect() }
+      const flame = document.querySelector('.launch-candle-flame')
+      if (!flame || !visibleInViewport(flame)) return null
+      return { rect: flame.getBoundingClientRect() }
     }
 
     function chooseAction(candle, link) {
@@ -295,31 +323,46 @@ export default function RoamingMascot() {
       const width = window.innerWidth
       const height = window.innerHeight
       const mascotHeight = width <= 620 ? config.mobileHeight : config.desktopHeight
-      const defaultSprite = config.actionSprites?.[getActionSpriteKey(action)] || config.frontSprite
-      const configuredWidthRatio = Number(defaultSprite?.widthRatio)
-      const widthRatio = Number.isFinite(configuredWidthRatio) && configuredWidthRatio > 0
-        ? configuredWidthRatio
-        : 0.54
+      const targetRect = action === 'roast' && candle
+        ? candle.rect
+        : action === 'point' && link
+          ? link.getBoundingClientRect()
+          : null
+      let selectedTargetPlacement = null
+      if (targetRect) {
+        const targetCenterX = targetRect.left + targetRect.width / 2
+        const preferredDirection = targetCenterX >= width / 2 ? 'right' : 'left'
+        const otherDirection = preferredDirection === 'right' ? 'left' : 'right'
+        const pointForDirection = (direction) => {
+          const sprite = config.actionSprites?.[getActionSpriteKey(action, direction)] || config.frontSprite
+          const fallbackPoint = action === 'roast'
+            ? { x: 0.92, y: 0.28 }
+            : { x: direction === 'left' ? 0.025 : 0.975, y: 0.43 }
+          return {
+            ...targetPlacement(targetRect, direction, sprite, mascotHeight, {
+              faceTarget: action === 'roast',
+              fallbackPoint,
+            }),
+            sprite,
+          }
+        }
+        const candidates = [preferredDirection, otherDirection].map(pointForDirection)
+        selectedTargetPlacement = candidates.find((candidate) => targetPlacementFitsViewport(candidate, width))
+          || [...candidates].sort((a, b) => targetPlacementOverflow(a, width) - targetPlacementOverflow(b, width))[0]
+      }
+      const defaultSprite = selectedTargetPlacement?.sprite
+        || config.actionSprites?.[getActionSpriteKey(action)]
+        || config.frontSprite
+      const widthRatio = selectedTargetPlacement?.widthRatio || spriteWidthRatio(defaultSprite)
       const actionWidth = mascotHeight * widthRatio
       let destinationX
       let destinationY
-      let targetDirection = 'right'
+      let targetDirection = selectedTargetPlacement?.direction || 'right'
       let speech
 
-      if (action === 'roast' && candle) {
-        const rect = candle.rect
-        destinationX = rect.left - actionWidth * 0.15
-        destinationY = rect.bottom - mascotHeight + 5
-        speech = chooseMessage(action)
-      } else if (action === 'point' && link) {
-        const rect = link.getBoundingClientRect()
-        const targetCenter = rect.left + rect.width / 2
-        const standOnLeft = rect.left > actionWidth + 18
-        destinationX = standOnLeft
-          ? rect.left - actionWidth * 0.36
-          : rect.right + actionWidth * 0.36
-        destinationY = rect.top + rect.height / 2 - mascotHeight * 0.56
-        targetDirection = targetCenter >= destinationX ? 'right' : 'left'
+      if (selectedTargetPlacement) {
+        destinationX = selectedTargetPlacement.x
+        destinationY = selectedTargetPlacement.y
         speech = chooseMessage(action)
       } else {
         destinationX = width * (0.22 + Math.random() * 0.56)
@@ -427,8 +470,17 @@ export default function RoamingMascot() {
       ? config.frontSprite
     : scene.walkDirection === 'left' ? config.walkingLeftSprite : config.walkingRightSprite
   const spriteUrl = spriteSource(sprite)
-  const spriteStyle = spriteSheetStyle(sprite)
-  const spriteClassName = `roaming-mascot__sprite${spriteStyle ? ' roaming-mascot__sprite--sheet' : ''}${sprite?.flipX ? ' roaming-mascot__sprite--flipped' : ''}`
+  const hasConfiguredWidthRatio = typeof sprite === 'object'
+    && sprite !== null
+    && Number.isFinite(Number(sprite.widthRatio))
+    && Number(sprite.widthRatio) > 0
+  const roastTargetPoint = scene.action === 'roast'
+    ? spriteTargetPoint(sprite, { x: 0.92, y: 0.28 })
+    : null
+  const spriteFlipX = scene.action === 'roast'
+    ? (roastTargetPoint.x >= 0.5) !== (scene.targetDirection === 'right')
+    : Boolean(sprite?.flipX)
+  const spriteClassName = `roaming-mascot__sprite${hasConfiguredWidthRatio ? ' roaming-mascot__sprite--natural-width' : ''}${spriteFlipX ? ' roaming-mascot__sprite--flipped' : ''}`
   const emotes = {
     roast: '*', point: scene.targetDirection === 'left' ? '<' : '>', wave: '*', inspect: '?',
     dance: '♪', salute: '!', stretch: '+', nap: 'Zz', think: '?', cheer: '!', read: '...',
@@ -456,16 +508,12 @@ export default function RoamingMascot() {
           <PixelText value={scene.speech} />
         </span>
       )}
-      {spriteStyle ? (
-        <span className={spriteClassName} style={spriteStyle} />
-      ) : (
-        <img
-          className={spriteClassName}
-          src={assetUrl(spriteUrl)}
-          alt=""
-          draggable="false"
-        />
-      )}
+      <img
+        className={spriteClassName}
+        src={assetUrl(spriteUrl)}
+        alt=""
+        draggable="false"
+      />
       {scene.phase === 'acting' && !hasActionSprite && scene.action === 'point' && (
         <span className="roaming-mascot__point-arm" />
       )}
