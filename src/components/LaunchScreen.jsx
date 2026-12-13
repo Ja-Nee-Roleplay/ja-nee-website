@@ -4,6 +4,10 @@ import themeStyle from '../config/siteTheme.js'
 import { assetUrl, isSafeExternalUrl } from '../utils/siteHelpers.js'
 import { playCountdownClick } from '../utils/audioFeedback.js'
 
+function clockNow() {
+  return siteConfig.serverTime ? siteConfig.serverTime + performance.now() - performance.getEntriesByType('navigation')[0].responseStart : Date.now()
+}
+
 function pad(value) {
   return String(value).padStart(2, '0')
 }
@@ -16,7 +20,7 @@ export default function LaunchScreen({ onComplete }) {
   const launchAt = Date.parse(launch.launchAt)
   const hasValidDate = Boolean(launch.launchAt) && Number.isFinite(launchAt)
   const countdownEnabled = ['timer', 'both'].includes(launch.mode) && hasValidDate
-  const [now, setNow] = useState(() => countdownEnabled ? Date.now() : 0)
+  const [now, setNow] = useState(() => countdownEnabled ? clockNow() : 0)
 
   useEffect(() => {
     if (!countdownEnabled) return
@@ -27,7 +31,7 @@ export default function LaunchScreen({ onComplete }) {
 
     function updateCountdown() {
       if (completed) return
-      const currentTime = Date.now()
+      const currentTime = clockNow()
       if (currentTime >= launchAt) {
         completed = true
         setNow(launchAt)

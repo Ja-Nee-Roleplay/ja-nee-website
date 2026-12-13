@@ -72,7 +72,19 @@ function siteMetadataPlugin() {
 
 export default defineConfig({
   base,
-  plugins: [react(), siteMetadataPlugin()],
+  plugins: [react(), siteMetadataPlugin(), {
+    name: 'server-settings',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.endsWith('/src/config/siteConfig.js')) return
+      if (process.env.CPANEL_RENDER === '1') {
+        return "export default JSON.parse(document.getElementById('site-data').textContent)"
+      }
+      return 'export default ' + JSON.stringify({
+        ...siteConfig, fivem: { ...siteConfig.fivem, serverIp: '', serverPort: null },
+      })
+    },
+  }],
   server: {
     // Local Vite preview relays the browser request to FiveM, avoiding browser CORS/mixed-content blocks.
     proxy: fivemDevProxy,

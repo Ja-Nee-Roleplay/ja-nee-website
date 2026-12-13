@@ -47,3 +47,29 @@ if (endpoint.includes('__FIVEM_')) {
 await mkdir(path.dirname(outputPath), { recursive: true })
 await writeFile(outputPath, endpoint, 'utf8')
 console.log('Packaged cPanel FiveM status endpoint using src/config/siteConfig.js.')
+
+// Build the server page separately so the author's configuration stays untouched.
+const dist = path.join(projectRoot, 'dist')
+const html = await readFile(path.join(dist, 'index.html'), 'utf8')
+const page = await readFile(path.join(projectRoot, 'server/home.php'), 'utf8')
+const { launch, fivem } = siteConfig
+const publicSettings = {
+  ...siteConfig,
+  fivem: {
+    statusApiEndpoint: fivem.statusApiEndpoint,
+    cfxJoinCode, timeoutMs: fivem.timeoutMs,
+    refreshIntervalMs: fivem.refreshIntervalMs,
+    showPlayerCount: fivem.showPlayerCount,
+  },
+}
+const deadline = ['timer', 'both'].includes(launch.mode) ? Date.parse(launch.launchAt) : 0
+const data = Buffer.from(JSON.stringify(publicSettings)).toString('base64')
+const root = `<script type="application/json" id="site-data"><?= json_encode($view, JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?></script>
+    <div id="root"><main style="padding:8vw;color:#faf8ef;background:#080c09;min-height:100vh"><h1><?= escapeText($title) ?></h1><p><?= escapeText($description) ?></p></main></div>`
+if (!html.includes('<div id="root"></div>') || html.includes('<?')) throw new Error('Unexpected HTML template')
+const document = html.replace('<head>\n    <meta charset="UTF-8" />', '<head><meta charset="utf-8">\n    ').replace('<div id="root"></div>', () => root)
+const source = page.replace('__PUBLIC_SETTINGS__', data)
+  .replace('__LAUNCH_MS__', String(deadline || 0)).replace('__DOCUMENT__', () => document)
+await writeFile(path.join(dist, 'index.php'), source)
+const { unlink } = await import('node:fs/promises')
+await unlink(path.join(dist, 'index.html'))
