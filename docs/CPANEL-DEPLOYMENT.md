@@ -1,6 +1,6 @@
 # Publish Ja-Nee RP from GitHub to Hyper Layer cPanel
 
-This project is a static React/Vite website with a tiny PHP endpoint for FiveM status. GitHub Actions builds it, packages the PHP relay from `siteConfig.js`, then uploads the finished `dist/` folder to the primary cPanel destination over FTPS. An optional second destination can receive another copy. GitHub remains the place where you edit, review, and keep the source code. cPanel serves the built files and runs the status endpoint on your custom domain.
+GitHub Actions builds React assets with esbuild and packages the PHP homepage and status relay for cPanel.
 
 The cPanel account does not need Node.js, React, Git, or a database to serve the finished website. PHP must be enabled for the live status endpoint; the rest of the site is static. The build runs on GitHub’s runner. The deployment workflow does not upload `src/`, `.git/`, `node_modules/`, or your FTP credentials.
 
@@ -116,7 +116,7 @@ If a bad change is already live, revert its commit and push the revert. That pre
 - GitHub is the source repository; cPanel is the static-file host. Treat cPanel’s document root as generated output, not as the editable source tree.
 - The primary destination stays `./` for an FTP account whose starting folder is the website’s `public_html` root. If that account starts in `public_html`, `janeerp.co.za/` as the secondary destination uploads a copy into `/public_html/janeerp.co.za/`.
 - The secondary destination is another public copy of the current build, not a historical backup. It does not preserve prior versions for recovery, and visitors may be able to open it under the matching URL path.
-- The workflow builds on GitHub with `VITE_BASE_PATH=/`, so hashed JavaScript, CSS, fonts, and images resolve from the custom domain root.
+- Paths are rooted at the domain. Deploy only the generated dist files.
 - The FTP deployment action is pinned to the exact upstream commit for v4.4.0. Review and deliberately update that pin when adopting a newer release.
 - Each configured upload target receives `dist/` only, including the generated PHP status relay under `api/`. The workflow does not upload the React source or run `npm install` on Hyper Layer.
 - The status relay is generated from `src/config/siteConfig.js`. It checks the configured CFX join code over HTTPS first, then falls back to the configured FiveM IP and port; it returns UNKNOWN when neither source can verify the server. PHP and outbound HTTPS access must be available on cPanel for the CFX lookup. The CFX single-server listing endpoint can change; the direct FiveM endpoint remains as a fallback.

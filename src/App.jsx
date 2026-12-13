@@ -89,7 +89,7 @@ function UpdateNotice() {
   const [updateAvailable, setUpdateAvailable] = useState(false)
 
   useEffect(() => {
-    if (import.meta.env.DEV || !siteConfig.updates.enabled) return undefined
+    if (__DEV__ || !siteConfig.updates.enabled) return undefined
 
     let stopped = false
     let checking = false
@@ -98,7 +98,7 @@ function UpdateNotice() {
       checking = true
       try {
         const response = await fetch(
-          import.meta.env.BASE_URL + 'version.json?check=' + Date.now(),
+          '/' + 'version.json?check=' + Date.now(),
           { cache: 'no-store' },
         )
         if (!response.ok) return
