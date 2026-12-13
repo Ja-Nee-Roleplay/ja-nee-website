@@ -1,6 +1,6 @@
 # Ja-Nee RP landing website
 
-A responsive, single-page landing site for Ja-Nee RP, built with React and Vite. The visual direction is documented in **docs/DESIGN-CONCEPT.md**. The original style selection was randomized, then refined into a modern dark editorial design with a #165209 forest green identity, deep evergreen canvas, translucent raised panels, warm gold accents, rounded cards, glass blur, and a section navigator.
+A responsive, single-page landing site for Ja-Nee RP, built with React, PHP and esbuild. The visual direction is documented in **docs/DESIGN-CONCEPT.md**. The original style selection was randomized, then refined into a modern dark editorial design with a #165209 forest green identity, deep evergreen canvas, translucent raised panels, warm gold accents, rounded cards, glass blur, and a section navigator.
 
 The project includes editable content and theme settings, responsive chapter layouts, mobile navigation, rules and FAQ accordions, a direct Discord invite, an honest FiveM status reader, reduced-motion support, local bundled fonts, and a GitHub Actions workflow for cPanel deployment. Larger screens use gentle scroll snapping and a compact chapter navigator. Server-specific facts and links that were not supplied are left empty or marked as examples.
 
@@ -40,7 +40,7 @@ Replace YOUR_REPOSITORY_URL with the URL for your own repository. If you are sta
 npm run dev
 ~~~
 
-Open the local URL printed in the terminal, normally http://localhost:5173. Vite Hot Module Replacement updates the preview as you edit text, styles, images, or configuration. Most edits do not require a manual refresh.
+Run npm run dev with PHP 8.2+ on PATH or set PHP_BINARY to the PHP executable. Visit http://127.0.0.1:5173. Changes trigger a rebuild. Refresh the browser when the build finishes.
 
 ## Checks and production preview
 
@@ -50,9 +50,9 @@ npm run build
 npm run preview
 ~~~
 
-The production build is written to the dist folder. The preview command serves that built site locally. The build creates a small version.json file used by the deployed-update notice. Visitors are prompted within 15 seconds of a new successful deployment and choose when to refresh; the site never reloads while they are reading. Set `updates.enabled` or `updates.checkIntervalMs` in `siteConfig.js` to change this behavior. Live changes still need the GitHub build and cPanel upload to finish; for immediate editing feedback, use the local Vite preview above.
+The production build is written to the dist folder. The preview command serves that built site locally. The build creates a small version.json file used by the deployed-update notice. Visitors are prompted within 15 seconds of a new successful deployment and choose when to refresh; the site never reloads while they are reading. Set `updates.enabled` or `updates.checkIntervalMs` in `siteConfig.js` to change this behavior. Live changes still need the GitHub build and cPanel upload to finish; for immediate editing feedback, use the local esbuild preview above.
 
-For the cPanel version, use `npm run build:cpanel`. It adds the PHP FiveM status relay to `dist/api/`; the GitHub deploy workflow uses this command automatically. `npm run dev` uses Vite’s local proxy for status testing. `npm run preview` is a static file preview and cannot execute the PHP relay.
+The cPanel workflow uses npm run build:cpanel. Both build commands produce the PHP homepage and status endpoint.
 
 For cPanel, `public/.htaccess` is copied into the build root. It prevents stale copies of `index.html` and `version.json` from being reused, gives fingerprinted build assets long-lived caching, and keeps ordinary assets on a short revalidation interval. If the host or a separate proxy has its own cache, that cache may also need clearing after a deploy.
 
@@ -85,7 +85,7 @@ Put artwork anywhere under **src/assets/** or **public/assets/** and point to it
 
 Each background setting supports src, position, size, repeat, overlayColor, overlayOpacity, imageOpacity, gradient, and blur. The settings cover the home hero, About, features, rules, FAQs, socials, and footer areas. To change the home backdrop, set `images.hero.src` to the path of an image under `src/assets/` or `public/assets/`. The homepage blurs that image, layers a restrained forest tint over it, and adds a soft glow matching the current server state. Change `images.hero.blur`, `gradient`, or the overlay fields to tune the effect. A blank background path leaves the section’s colour and CSS styling in place. The About illustration has its own image path in the about group.
 
-Other asset folders are ready for logos and custom interface icons. The site bundles Montserrat (including ExtraBold) and STIX Two Text in **src/assets/fonts/**, so headings and supporting text use the requested fonts without relying on a remote font service. Their SIL Open Font License notices are included beside the font files. If you replace either font, keep its filename or update the matching `@font-face` path in **src/styles/brand-overrides.css**. Vite includes these files in the production build, including when the site is published beneath a GitHub project URL.
+Other asset folders are ready for logos and custom interface icons. The site bundles Montserrat (including ExtraBold) and STIX Two Text in **src/assets/fonts/**, so headings and supporting text use the requested fonts without relying on a remote font service. Their SIL Open Font License notices are included beside the font files. If you replace either font, keep its filename or update the matching `@font-face` path in **src/styles/brand-overrides.css**. The build includes these files.
 
 ## Change colours and copy
 
@@ -155,7 +155,7 @@ The fivem group in siteConfig.js contains `serverIp`, `serverPort`, `cfxJoinCode
 
 FiveM’s `dynamic.json` is an HTTP endpoint. A browser page served over HTTPS may not be allowed to fetch it directly because of mixed-content restrictions, and direct cross-origin requests can also fail CORS checks. The site therefore asks its own same-origin PHP endpoint for status. The build script packages that endpoint from this config file. It first checks the CFX server listing over HTTPS using `cfxJoinCode`, then falls back to `dynamic.json` at the configured IP and port. It only returns the server name/player counts needed by the page; it does not relay the full CFX response. cPanel needs PHP and outbound HTTPS access for the CFX lookup. No license key or API credential is required in this website project.
 
-During `npm run dev`, Vite proxies the direct configured URL to `directEndpointPath` on your FiveM host, so the local website can check the live response without browser CORS. A static `npm run preview` server and GitHub Pages cannot execute the PHP endpoint; for deployed status, use the cPanel build and upload workflow. The PHP relay only calls the fixed CFX base URL/code and fixed server address configured in siteConfig.js; it never accepts a host or join code from a request, so it is not an open proxy.
+The loopback preview serves the same PHP status relay as production. Enable PHP cURL with trusted certificates or HTTPS streams for external status checks.
 
 The relay returns `status: online` with player counts when the CFX listing or direct endpoint provides recognizable server data. It reports OFFLINE when the CFX listing returns 404 and the direct endpoint does not confirm the server. A valid direct response takes priority, and other unclear lookup failures remain UNKNOWN. The last successful update and player count are shown only when available. Status wording is editable in `copy.status.stateMessages` in `siteConfig.js`. You can check the API directly by visiting `https://your-domain.example/api/fivem-status.php`; the response should be JSON with `status`, `players`, and `maxPlayers`. For the backup subfolder, add `/janeerp.co.za/` before `api/` in that URL.
 
@@ -177,11 +177,11 @@ The GitHub repository is the source of truth. **.github/workflows/deploy.yml** r
 
 The upload is disabled until you add the cPanel connection details in GitHub and set `CPANEL_DEPLOY_ENABLED` to `true`. `CPANEL_FTP_SERVER_DIR` is the primary destination; an optional `CPANEL_FTP_SECONDARY_SERVER_DIR` can send a second copy to another folder, such as `janeerp.co.za/` when the FTP account starts in `public_html`. That second copy is public and is not a versioned recovery backup. For the complete domain, cPanel, GitHub, first-deploy, and rollback instructions, follow **[docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md)**. The workflow can be run manually from GitHub Actions or automatically on pushes to `main` or `master`.
 
-The Vite configuration continues to use a repository subpath for GitHub Pages builds. The cPanel workflow sets `VITE_BASE_PATH=/`, so the same site and asset paths work at the root of your custom domain. The workflow no longer creates GitHub Pages artifacts.
+Deploy the generated dist directory to the domain root on a PHP host. Static GitHub Pages cannot run this application.
 
 ## SEO and sharing
 
-The browser title, description, theme colour, favicon, Open Graph title, description, type, and image are read from the general group. Vite writes these values into the built HTML so social crawlers can see them without running React. For a correct social preview, set openGraph.image to the full public HTTPS URL of your final social image once you know the deployed site URL. Use a compressed, well-sized image intended for sharing.
+The browser title, description, theme colour, favicon, Open Graph title, description, type, and image are read from the general group. esbuild writes these values into the built HTML so social crawlers can see them without running React. For a correct social preview, set openGraph.image to the full public HTTPS URL of your final social image once you know the deployed site URL. Use a compressed, well-sized image intended for sharing.
 
 ## Accessibility and motion
 
@@ -229,7 +229,7 @@ docs/CPANEL-DEPLOYMENT.md
 docs/DESIGN-CONCEPT.md
 index.html
 package.json
-vite.config.js
+scripts/build-cpanel.mjs
 ~~~
 
 For a live server, Discord server details, approved rules, official social links, and branding assets, use only the values supplied by the Ja-Nee RP team.

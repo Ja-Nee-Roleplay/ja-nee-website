@@ -7,7 +7,7 @@ This review was completed before implementation changes. It records the current 
 - `src/main.jsx` is the browser entry point. It sets page metadata from Site Config, applies the configured theme variables, installs the project CSS files, and mounts the React app.
 - `src/App.jsx` decides whether the launch screen or the main single-page site is visible. The launch screen is currently enabled in message mode. It mounts the roaming mascot only while the launch screen is active; the normal site does not currently mount that mascot.
 - `src/config/siteConfig.js` is the editable Site Config. It is a JavaScript settings object, not a browser-based admin panel. `src/config/siteTheme.js` maps its theme and layout values to CSS custom properties.
-- `src/utils/siteHelpers.js` resolves local assets. Files under `src/assets/` are bundled and fingerprinted; paths that are not found there fall back to the public asset path with Vite's configured base path.
+- `src/utils/siteHelpers.js` resolves local assets. Files under `src/assets/` are bundled and fingerprinted; paths that are not found there fall back to the public asset path with esbuild's configured base path.
 
 ## Launch screen and brand
 
@@ -32,8 +32,8 @@ This review was completed before implementation changes. It records the current 
 
 - The live page imports `src/styles/global.css`, `src/styles/brand-overrides.css`, and `src/styles/presentation.css` in that order. These files provide global tokens and layout, brand-specific corrections, and the larger page/launch/mascot presentation rules.
 - `src/config/siteTheme.js` exposes Site Config colors, typography, spacing, and effects as CSS variables. Responsive rules and reduced-motion handling are in the CSS files.
-- Vite copies `public/` assets into the production output and keeps their relative paths. `assetUrl()` adds the configured base path, so assets can work at a domain root or repository/subfolder path.
-- `index.html` contains metadata placeholders that `vite.config.js` fills from Site Config. The cPanel packaging script generates the optional PHP status endpoint from the same config; it is unrelated to the requested visual changes.
+- esbuild copies `public/` assets into the production output and keeps their relative paths. `assetUrl()` adds the configured base path, so assets can work at a domain root or repository/subfolder path.
+- `index.html` contains metadata placeholders that `scripts/build-cpanel.mjs` fills from Site Config. The cPanel packaging script generates the optional PHP status endpoint from the same config; it is unrelated to the requested visual changes.
 
 ## Design conventions to preserve
 

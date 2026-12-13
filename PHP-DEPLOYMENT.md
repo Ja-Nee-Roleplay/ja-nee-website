@@ -1,8 +1,8 @@
 # PHP production build
 
 Keep this source private. Deploy only the contents of dist to a PHP 8.3 host.
-Run npm ci, npm run lint, then npm run build:cpanel with VITE_BASE_PATH=/ for the primary domain.
-The existing workflow uses this production command. The ordinary Vite build is a static development preview only.
+Run npm ci and npm run check. Deploy dist to the domain root.
+The existing workflow uses npm run build:cpanel, which builds the same PHP site as npm run build.
 Use index.php as the directory index. Remove obsolete index.html and old static JS bundles when switching from a static deployment.
 Do not overwrite the cPanel-generated PHP handler. Preserve the existing server configuration.
 

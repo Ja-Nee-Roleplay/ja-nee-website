@@ -1,10 +1,6 @@
 import siteConfig from '../config/siteConfig.js'
 
-const bundledAssets = import.meta.glob('../assets/**/*', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
+import bundledAssets from 'site-assets'
 
 const bundledAssetsByPath = new Map()
 const bundledAssetsByName = new Map()
@@ -42,7 +38,7 @@ export function assetUrl(path) {
   if (bundledAsset) return bundledAsset
 
   const publicPath = path.replace(/\\/g, '/').replace(/^\/+/, '')
-  return import.meta.env.BASE_URL + publicPath
+  return '/' + publicPath
 }
 
 export function staffAvatarUrl(path) {
