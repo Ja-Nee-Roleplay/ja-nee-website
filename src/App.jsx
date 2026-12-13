@@ -72,6 +72,7 @@ function SectionNavigation() {
 
 function shouldShowLaunchScreen() {
   const launch = siteConfig.launch
+  if (siteConfig.serverTime) return launch.enabled
   if (!launch.enabled) return false
 
   const countdownMode = ['timer', 'both'].includes(launch.mode)
@@ -220,7 +221,7 @@ function MainSite() {
 export default function App() {
   const [launchActive, setLaunchActive] = useState(shouldShowLaunchScreen)
   const completeLaunch = useCallback(() => {
-    setLaunchActive(false)
+    if (!siteConfig.serverTime) setLaunchActive(false)
     window.location.reload()
   }, [])
 
