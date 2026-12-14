@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import siteConfig from '../config/siteConfig.js'
-import Brand from './Brand.jsx'
+
 import Icon from './Icon.jsx'
 import StatusPill from './StatusPill.jsx'
 import { isSafeExternalUrl } from '../utils/siteHelpers.js'
@@ -131,7 +131,7 @@ export default function SiteNav({ activeSection }) {
   return (
     <header className={'site-nav' + (scrolled ? ' site-nav--scrolled' : '')}>
       <div className="nav-inner">
-        <Brand onClick={closeMenu} />
+        <a href="#home" className="ah-name" onClick={closeMenu}>Ja-Nee Roleplay</a>
         <button
           type="button"
           className="menu-toggle"
@@ -160,7 +160,7 @@ export default function SiteNav({ activeSection }) {
           </ul>
         </nav>
         <DiscordAction className="nav-cta" onClick={closeMenu}>
-          <span>{siteConfig.discord.inviteUrl ? siteConfig.copy.navigation.joinLabel : siteConfig.copy.navigation.detailsLabel}</span><Icon name="arrow" size={15} />
+          <span>{siteConfig.discord.inviteUrl ? "Discord" : siteConfig.copy.navigation.detailsLabel}</span><Icon name="arrow" size={15} />
         </DiscordAction>
       </div>
     </header>

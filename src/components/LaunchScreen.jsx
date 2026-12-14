@@ -15,7 +15,7 @@ function pad(value) {
 export default function LaunchScreen({ onComplete }) {
   const launch = siteConfig.launch
   const copy = siteConfig.copy.launch
-  const logo = launch.logo || siteConfig.branding.logo
+  const logo = siteConfig.branding.logo || launch.logo
   const logoAlt = launch.logoAlt || siteConfig.branding.logoAlt || siteConfig.general.name
   const launchAt = Date.parse(launch.launchAt)
   const hasValidDate = Boolean(launch.launchAt) && Number.isFinite(launchAt)
@@ -122,6 +122,7 @@ export default function LaunchScreen({ onComplete }) {
           <span className="launch-candle-wick" />
           <span className="launch-candle-wax" />
         </div>
+        <div className="ah-launch-top"><a className="ah-name" href="/">Ja-Nee Roleplay</a><span>Opening soon</span></div>
         <div className="launch-card">
           {logo && (
             <img

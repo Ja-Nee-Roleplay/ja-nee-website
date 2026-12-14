@@ -5,6 +5,7 @@ import { assetUrl } from './utils/siteHelpers.js'
 import './styles/global.css'
 import './styles/brand-overrides.css'
 import './styles/presentation.css'
+import './styles/after-hours.css'
 import App from './App.jsx'
 import themeStyle from './config/siteTheme.js'
 
