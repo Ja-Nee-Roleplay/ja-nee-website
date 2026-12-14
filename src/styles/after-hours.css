@@ -1,0 +1,91 @@
+/* After Hours: keep the editable site settings separate from the presentation. */
+:root,body,.site-shell {
+  --color-forest:#8c4627!important; --color-forest-deep:#130f0e!important;
+  --color-panel:#231f1c!important; --color-panel-hover:#302720!important;
+  --color-ink:#fff6e9!important; --color-paper:#171515!important;
+  --color-nav-surface:#171515!important; --color-footer-surface:#100f0f!important;
+  --color-paper-warm:#211c19!important; --color-muted:#c0b6af!important;
+  --color-line:#403630!important; --color-line-dark:#4f433d!important;
+  --color-gold:#ff9d53!important; --color-coral:#eb9553!important; --color-amber:#ffc397!important;
+  --ah-accent:#ff9d53; --ah-border:1px solid #fff3df42;
+  background:#171515; color:#fff6e9;
+}
+.ah-home, .launch-shell .launch-screen {
+  display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;
+  min-height:100svh;padding:115px 22px 100px;background:#100d0a;
+}
+.ah-image,.launch-shell .launch-screen::before{
+  content:"";position:absolute;inset:0;z-index:-3;width:100%;height:100%;
+  object-fit:cover;object-position:center;filter:grayscale(.75) sepia(.54) saturate(1.55) brightness(.97);
+  opacity:1;transform:none;background:url('../assets/images/background_img.png') center/cover;
+}
+.ah-home:after,.launch-shell .launch-screen:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:1;
+  background:linear-gradient(#0c0806e8,transparent 27%,#130e0933 44%,#120c0999 61%,#110c08f5);
+}
+.ah-centre,.launch-shell .launch-card{
+  text-align:center;display:flex;flex-direction:column;align-items:center;gap:0;width:100%;
+  background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none;max-width:950px;
+}
+.ah-logo,.launch-shell .launch-card .launch-logo{
+  display:block;width:min(42vw,56svh,555px)!important;height:auto!important;max-width:96%!important;
+  margin:0 auto 16px;filter:drop-shadow(0 4px 14px #000) drop-shadow(0 0 30px #0009);
+}
+.ah-centre h1,.launch-shell #launch-title{
+  font:italic clamp(28px,2.75vw,48px)/1.15 Georgia,serif;color:#fff6e9;
+  letter-spacing:-.025em;text-shadow:0 2px 12px black;text-transform:none;margin:0;max-width:none;
+}
+.ah-actions,.launch-shell .launch-links{display:flex;justify-content:center;align-items:center;gap:15px;margin:32px auto 0;flex-wrap:wrap}
+.ah-actions a,.launch-shell .launch-link,.site-shell .nav-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  border-radius:80px;background:#120c08aa;color:#fff6e9;border:1px solid #fff6e985;
+  font:650 16px/1.4 Montserrat,sans-serif;letter-spacing:0;text-decoration:none;text-transform:none;
+  padding:17px 26px;box-shadow:none;transition:transform .2s,border-color .2s;
+}
+.ah-actions .ah-primary,.launch-shell .launch-link:first-child{background:#ff9d53;color:#171515;border-color:#ff9d53}
+.ah-actions a:hover,.launch-shell .launch-link:hover{transform:translateY(-3px);border-color:#fff6e9}
+.ah-foot,.ah-launch-top{
+  position:absolute;inset:auto 4vw 32px;display:flex;align-items:center;justify-content:space-between;
+  font:500 14px Montserrat,sans-serif;text-shadow:0 2px 4px black;
+}
+.ah-foot a,.ah-name{color:inherit;text-decoration:none}
+.ah-status{display:flex;align-items:center;gap:10px}.ah-status span:last-child{margin-left:9px}
+.ah-dot{width:9px;height:9px;background:#ff9d53;border-radius:50%}
+.ah-place,.ah-launch-top span{font:14px Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase}
+.ah-place{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.ah-launch-top{top:0;bottom:auto;min-height:86px;border-bottom:var(--ah-border)}
+.ah-name{font:bold italic clamp(21px,2.15vw,32px) Georgia;letter-spacing:-1px;white-space:nowrap}
+.site-shell .site-nav{background:transparent;backdrop-filter:none;border:none;box-shadow:none}
+.site-shell .site-nav--scrolled{background:#151211f5}
+.site-shell .nav-inner{width:92%;max-width:none;border-bottom:var(--ah-border);padding:0;min-height:85px}
+.site-shell .nav-cta{padding:11px 18px;font-size:14px;min-height:0;background:transparent}
+.site-shell .nav-cta:hover,.site-shell .menu-toggle:hover{background:#35231b;color:#fff6e9}
+.launch-shell .launch-card .launch-message{color:#fff6e9;font:500 16px/1.6 Montserrat,sans-serif;margin:14px auto 0;text-shadow:0 2px 6px #000}
+.launch-shell .launch-card .launch-eyebrow,.launch-shell .launch-candle,.launch-card:before,.launch-card:after,.chapter-rail{display:none!important}
+.launch-shell .launch-countdown-unit{background:#211c19;border:var(--ah-border);box-shadow:none}
+.site-shell .site-navigation a{color:#fff6e9}
+.site-shell .site-navigation a:hover,.site-shell .site-navigation a.is-active{color:#ffb67c}
+.site-shell .site-footer{background:#110f0e}
+@media(min-width:1050px){
+ .site-navigation li:has(a:is([href="#home"],[href="#status"],[href="#socials"])){display:none}
+ .site-shell .nav-inner{display:flex;justify-content:space-between}
+ .site-shell .menu-toggle{display:none}
+}
+@media(max-width:850px){
+ .ah-place{display:none}.ah-logo,.launch-shell .launch-card .launch-logo{width:min(78vw,435px)!important}
+ .site-shell .site-navigation.is-open{background:#171515}
+ .ah-launch-top span{font-size:11px}
+}
+@media(max-width:600px){
+ .ah-foot{font-size:12px;flex-wrap:wrap;gap:14px;bottom:24px}
+ .ah-actions,.launch-shell .launch-links{flex-direction:column;width:min(100%,295px);gap:12px}
+ .ah-actions a,.launch-shell .launch-link{width:100%;padding:14px;font-size:15px}
+ .site-shell .nav-inner,.ah-launch-top{min-height:68px}
+ .ah-home,.launch-shell .launch-screen{padding:96px 18px 85px}
+ .ah-image,.launch-shell .launch-screen:before{object-position:61% center;background-position:61% center}
+ .ah-status{gap:6px}.ah-status span:last-child{margin-left:1px}
+ .site-shell .nav-cta{display:none}
+}
+@media(max-width:370px){.ah-foot{justify-content:center}.ah-foot a:last-child{display:none}}
+
+.snowfall{opacity:.15;pointer-events:none}
